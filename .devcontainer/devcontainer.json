@@ -1,0 +1,33 @@
+{
+  "name": "wikipulse",
+  "build": { "dockerfile": "Dockerfile" },
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  },
+  "remoteUser": "vscode",
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "FACTORY_DIR": "/factory",
+    "UV_LINK_MODE": "copy"
+  },
+  "mounts": [
+    "source=claude-code-config,target=/home/vscode/.claude,type=volume",
+    "source=gh-config,target=/home/vscode/.config/gh,type=volume",
+    "source=uv-cache,target=/home/vscode/.cache/uv,type=volume",
+    "source=${localEnv:HOME}/ai-factory,target=/factory,type=bind",
+    "source=${localEnv:HOME}/ai-factory/knowledge/rules,target=/home/vscode/.claude/rules,type=bind",
+    "source=${localEnv:HOME}/ai-factory/claude/agents,target=/home/vscode/.claude/agents,type=bind",
+    "source=${localEnv:HOME}/ai-factory/claude/skills,target=/home/vscode/.claude/skills,type=bind"
+  ],
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "bierner.markdown-mermaid"
+      ]
+    }
+  }
+}

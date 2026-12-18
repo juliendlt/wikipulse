@@ -1,0 +1,33 @@
+name: User story
+description: Une US livrable en une PR (créée en général par /cadrer)
+labels: ["type:us"]
+body:
+  - type: textarea
+    id: contexte
+    attributes:
+      label: Contexte
+      description: Lien vers la spec et l'epic, puis « En tant que…, je veux…, afin de… »
+    validations:
+      required: true
+  - type: textarea
+    id: criteres
+    attributes:
+      label: Critères d'acceptation
+      description: "Un par ligne : - [ ] CA1 — Étant donné …, quand …, alors …"
+    validations:
+      required: true
+  - type: textarea
+    id: technique
+    attributes:
+      label: Détails techniques
+      description: Entrées, sorties, règles de gestion
+  - type: input
+    id: dependances
+    attributes:
+      label: Dépend de
+      placeholder: "#12, ou aucune"
+  - type: dropdown
+    id: taille
+    attributes:
+      label: Taille
+      options: ["S", "M", "L"]

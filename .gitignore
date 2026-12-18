@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+# Données produites par les jobs en local (landing, tables Delta, supervision).
+data/
+spark-warehouse/
+metastore_db/
+derby.log
+.env
+.env.*
+.claude/settings.local.json
+CLAUDE.local.md

@@ -1,0 +1,56 @@
+# Jobs du projet sur le stockage objet S3 (environnement `github`).
+#
+# Lancement à la main tant que le stockage n'est pas configuré. Pour l'activer :
+#   1. créer le bucket et renseigner `GithubExecutionContext`
+#      (src/pipeline/core/context/githubExecutionContext.py) ;
+#   2. ajouter les secrets S3_ACCESS_KEY_ID et S3_SECRET_ACCESS_KEY au dépôt ;
+#   3. décommenter `schedule` pour une exécution planifiée.
+name: Pipelines
+
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "17 * * * *"       # hors de l'heure pile, où GitHub retarde le plus les crons
+
+# Une seule exécution à la fois : deux runs écriraient les mêmes tables.
+concurrency:
+  group: pipelines
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Le code lancé à la main est testé avant d'écrire dans le lac. Le cron rejoue un
+  # code déjà testé : il ne relance pas les tests.
+  tests:
+    if: ${{ github.event_name != 'schedule' }}
+    uses: ./.github/workflows/ci.yml
+
+  pipelines:
+    needs: tests
+    # Tourne si les tests ont réussi, ou s'ils n'avaient pas à tourner (cron).
+    if: ${{ !cancelled() && (needs.tests.result == 'success' || needs.tests.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      # Spark (s3a) et boto3 : sommes de contrôle seulement quand l'API S3 les exige.
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync
+      # Les clés du stockage ne sont données qu'à l'étape qui lit et écrit le lac, pas à
+      # l'installation des dépendances.
+      - name: Lance les jobs
+        run: uv run pipeline run --env github
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}

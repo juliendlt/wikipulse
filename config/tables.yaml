@@ -1,0 +1,21 @@
+# Tables du lac, par couche.
+#
+# La clé est l'identifiant utilisé par le code : `<couche>.<clé>` (`silver.regional_energy`).
+#   path    : chemin de la table dans le lac, relatif à sa racine (data/ en local,
+#             s3://<bucket>/<projet>/data/ sur GitHub Actions).
+#   version : version du schéma de la table, à augmenter à chaque changement incompatible.
+
+bronze:
+  regional_energy:
+    path: bronze/regional_energy
+    version: 1
+
+silver:
+  regional_energy:
+    path: silver/regional_energy
+    version: 1
+
+gold:
+  regional_energy_daily:
+    path: gold/regional_energy_daily
+    version: 1

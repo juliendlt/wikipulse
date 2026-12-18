@@ -1,0 +1,11 @@
+# Mises à jour proposées chaque semaine : actions GitHub et dépendances Python (uv.lock).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
