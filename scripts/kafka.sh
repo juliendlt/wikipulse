@@ -61,6 +61,8 @@ transaction.state.log.replication.factor=1
 transaction.state.log.min.isr=1
 share.coordinator.state.topic.replication.factor=1
 share.coordinator.state.topic.min.isr=1
+# Le topic n'est créé que par ce script, avec sa rétention : jamais à la volée par un producteur.
+auto.create.topics.enable=false
 EOF
 }
 

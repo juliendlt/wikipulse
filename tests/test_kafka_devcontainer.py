@@ -81,7 +81,7 @@ def test_ca1_start_formate_demarre_et_cree_le_topic(kafka):
     assert args[args.index("--config") + 1] == "retention.ms=86400000"
     status = kafka("status")
     assert status.returncode == 0
-    assert "wikimedia.recentchange" in status.stdout
+    assert "Topic wikimedia.recentchange : présent." in status.stdout
 
 
 def test_ca1_broker_kraft_un_noeud_en_local(kafka, tmp_path):
@@ -89,6 +89,7 @@ def test_ca1_broker_kraft_un_noeud_en_local(kafka, tmp_path):
 
     config = (tmp_path / "data" / "server.properties").read_text()
     assert "process.roles=broker,controller" in config
+    assert "auto.create.topics.enable=false" in config
     assert "listeners=PLAINTEXT://127.0.0.1:9092,CONTROLLER://127.0.0.1:9093" in config
     assert f"log.dirs={tmp_path / 'data'}" in config
 

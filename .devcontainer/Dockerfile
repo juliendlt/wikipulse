@@ -17,6 +17,7 @@ RUN set -eu; \
       && curl -fsSL -o "/tmp/$archive.sha512" "$base/${KAFKA_VERSION}/$archive.sha512" \
       && break; \
     done; \
+    test -s "/tmp/$archive.sha512" || { echo "Téléchargement de $archive impossible" >&2; exit 1; }; \
     # Le fichier .sha512 est au format « nom: HEX HEX … » sur plusieurs lignes
     expected="$(tr -d ' \n' < "/tmp/$archive.sha512" | tr 'A-F' 'a-f' | grep -oE '[0-9a-f]{128}' | head -n 1)"; \
     echo "$expected  /tmp/$archive" | sha512sum -c -; \
