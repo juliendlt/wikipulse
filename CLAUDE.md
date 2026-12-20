@@ -75,5 +75,20 @@ docs/decisions/             décisions d'architecture du projet
 - `eco2mix` est la **source d'exemple** du template : la supprimer (dossier, job, tables de
   `config/tables.yaml`, `tests/test_eco2mix.py`, tests eco2mix de `tests/test_landing.py`)
   quand la première vraie source est branchée.
+- **Variante streaming** (source `wikimedia`) : exception aux règles batch ci-dessus, décrite
+  dans `docs/decisions/2026-12-18-streaming-kafka.md`. Exécution locale seulement.
+  - **Landing** : le topic Kafka `wikimedia.recentchange` (1 partition, rétention 24 h), pas
+    un fichier horodaté. Kafka local : `scripts/kafka.sh start|stop|status`, écoute sur
+    `127.0.0.1:9092`, données dans `data/kafka/`.
+  - **Bronze** : une ligne par message, identifiée par `_kafka_partition` et `_kafka_offset`
+    (pas de `_source_file`) ; purgé à 7 jours.
+  - **Étape en flux** : elle démarre une requête continue, avec son checkpoint sous
+    `data/checkpoints/<source>/<couche>/<table>`. Le contrôle de clé avant écriture est
+    remplacé par le dédoublonnage en flux et par un job de contrôle batch.
+  - **Silver** : routage des rejets et dédoublonnage avec watermark, donc plus d'un `select`.
+    Les transformations restent des fonctions pures, testées sur des DataFrames statiques.
+  - **Trois processus** : Kafka, le collecteur (`pipeline collect wikimedia`) et les requêtes
+    en flux (`pipeline stream wikimedia`). Ces deux commandes n'existent pas encore : elles
+    arrivent avec les US #4 et #3.
 
 <!-- Complété par /cadrer : sources, stockage, contraintes particulières, exceptions aux règles de la factory. -->
